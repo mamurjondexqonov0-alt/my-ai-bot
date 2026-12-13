@@ -63,6 +63,9 @@ class AudioMessageBackend:
         self._bot = bot
         self._downloader = downloader
         self._config = config
+        self.volume = config.default_volume
+        #: ``(chat_id, title)`` for every file Telegram actually accepted.
+        self.sent: list[tuple[int, str]] = []
 
     async def availability(self) -> tuple[bool, str | None]:
         if self._bot is None:
@@ -101,6 +104,7 @@ class AudioMessageBackend:
         except Exception as exc:
             raise PlaybackError(f"Telegram rejected the audio upload: {exc}") from exc
 
+        self.sent.append((chat_id, track.title))
         log.info("Delivered audio to chat %s: %s (%ss)", chat_id, track.title, duration)
         return float(duration or 0)
 
@@ -119,7 +123,9 @@ class AudioMessageBackend:
         return None
 
     async def set_volume(self, chat_id: int, volume: int) -> None:
-        return None
+        # The delivered file is played by Telegram, so only the stored
+        # preference can change here.
+        self.volume = volume
 
     async def close(self) -> None:
         return None

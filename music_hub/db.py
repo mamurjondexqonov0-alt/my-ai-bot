@@ -165,6 +165,15 @@ class Database:
             raise QueueFullError(
                 f"The queue is full ({max_size} tracks). Use /stop to clear it.",
             )
+        # A chat that only ever queued something must still be discoverable by
+        # the dashboard, so make sure its settings row exists first.
+        await self.conn.execute(
+            """
+            INSERT OR IGNORE INTO chats (chat_id, title, created_at, updated_at)
+            VALUES (?, NULL, ?, ?)
+            """,
+            (chat_id, _now(), _now()),
+        )
         cursor = await self.conn.execute(
             """
             INSERT INTO queue (chat_id, track_json, requested_by, requested_by_id, created_at)

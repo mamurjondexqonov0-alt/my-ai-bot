@@ -16,7 +16,7 @@ from ..config import Config
 from ..db import Database
 from ..errors import NothingPlayingError, PlaybackError
 from ..logging_setup import get_logger
-from ..models import PlaybackStatus, PlayerSnapshot, QueueItem
+from ..models import PlaybackStatus, PlayerSnapshot, QueueItem, Track
 from ..sources import SourceChain
 from .backends import PlaybackBackend
 
@@ -151,16 +151,20 @@ class PlayerManager:
     async def enqueue(
         self,
         chat_id: int,
-        query: str,
+        query: str | Track,
         *,
         requester_name: str | None = None,
         requester_id: int | None = None,
         chat_title: str | None = None,
     ) -> EnqueueResult:
+        """Resolve ``query`` (or take an already resolved :class:`Track`) and queue it."""
         async with self._lock(chat_id):
             await self.db.ensure_chat(chat_id, chat_title)
-            tracks = await self.chain.resolve(query, limit=1)
-            track = tracks[0]
+            if isinstance(query, Track):
+                track = query
+            else:
+                tracks = await self.chain.resolve(query, limit=1)
+                track = tracks[0]
             position = await self.db.add_to_queue(
                 chat_id,
                 track,
