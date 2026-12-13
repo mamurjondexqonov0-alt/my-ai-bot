@@ -1,3 +1,5 @@
-pyTelegramBotAPI
-flask
-pypdf
+aiogram==3.34.0
+aiosqlite==0.21.0
+yt-dlp==2026.12.12
+fastapi==0.121.2
+uvicorn==0.41.0

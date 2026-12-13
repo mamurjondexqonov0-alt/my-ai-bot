@@ -1,0 +1,12 @@
+# Optional: real Telegram group voice-chat streaming.
+#
+# These packages are ONLY needed for PLAYBACK_MODE=voice_chat. They require:
+#   * a glibc-based host (ntgcalls publishes manylinux wheels, no musllinux)
+#   * an MTProto user session (API_ID / API_HASH / SESSION_STRING), because the
+#     Bot API cannot join a group voice chat
+#   * working outbound UDP/WebRTC from the host
+#
+# Install with:  pip install -r requirements.txt -r requirements-voice.txt
+pytgcalls==2.1.0
+pyrogram==2.0.106
+TgCrypto==1.2.5
