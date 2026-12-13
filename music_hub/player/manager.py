@@ -77,7 +77,15 @@ class PlayerManager:
 
     def _cancel_timer(self, chat_id: int) -> None:
         task = self._timers.pop(chat_id, None)
-        if task is not None and not task.done():
+        if task is None or task.done():
+            return
+        # Auto-advance reschedules from inside the running timer task; cancelling
+        # that same task here would abort its own announcement mid-flight.
+        try:
+            running = asyncio.current_task()
+        except RuntimeError:  # pragma: no cover - no running loop
+            running = None
+        if task is not running:
             task.cancel()
 
     def _elapsed(self, chat_id: int) -> float:

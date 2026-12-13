@@ -45,7 +45,8 @@ async def test_second_track_is_queued_not_played(db, chain, downloader, bot, tmp
     result = await manager.enqueue(500, tracks[1])
 
     assert result.started is False
-    assert result.position == 2
+    # the playing track left the queue, so the new one is its first entry
+    assert result.position == 1
     assert len(backend.sent) == 1
     snapshot = await manager.snapshot(500)
     assert snapshot.queue_length == 1
