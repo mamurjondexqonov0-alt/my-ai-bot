@@ -55,7 +55,8 @@ async def test_clear_queue_returns_removed_count(db):
 
 
 async def test_state_roundtrip(db):
-    item = await db.add_to_queue(100, _track(1))
+    await db.add_to_queue(100, _track(1))
+    item = (await db.get_queue(100))[0]
     await db.save_state(100, PlaybackStatus.PLAYING, item, 12.5)
     status, current, position = await db.get_state(100)
     assert status is PlaybackStatus.PLAYING
@@ -81,6 +82,6 @@ async def test_stats_and_list_chats(db):
     await db.add_to_queue(100, _track(2))
     stats = await db.stats()
     assert stats["chats"] == 1
-    assert stats["queued"] == 2
+    assert stats["queued_tracks"] == 2
     chats = await db.list_chats()
     assert [c.chat_id for c in chats] == [100]

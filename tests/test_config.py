@@ -22,7 +22,13 @@ def test_defaults_with_only_a_token(tmp_path):
 
 def test_auto_mode_prefers_voice_chat_when_credentials_exist(tmp_path):
     config = Config.from_env(
-        make_env(tmp_path, API_ID="12345", API_HASH="abc123", SESSION_STRING="session")
+        make_env(
+            tmp_path,
+            PLAYBACK_MODE="auto",
+            API_ID="12345",
+            API_HASH="abc123",
+            SESSION_STRING="session",
+        )
     )
     assert config.resolved_mode() == "voice_chat"
     assert config.voice_chat_credentials_present is True
