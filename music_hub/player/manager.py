@@ -102,9 +102,15 @@ class PlayerManager:
                     if current.id != item.id:
                         return
                     log.info("Track finished in chat %s: %s", chat_id, item.track.title)
-                    next_item = await self._start_next_locked(chat_id, previous=item)
+                    try:
+                        next_item = await self._start_next_locked(chat_id, previous=item)
+                    except PlaybackError:
+                        await self._notify(chat_id, EVENT_FAILED, await self.snapshot(chat_id))
+                        return
                     if next_item is None:
                         await self._notify(chat_id, EVENT_FINISHED, await self.snapshot(chat_id))
+                    else:
+                        await self._notify(chat_id, EVENT_STARTED, await self.snapshot(chat_id))
             except asyncio.CancelledError:  # pragma: no cover - normal cancellation
                 raise
             except Exception:
@@ -274,13 +280,11 @@ class PlayerManager:
             self._cancel_timer(chat_id)
             self._started_at.pop(chat_id, None)
             await self.db.save_state(chat_id, PlaybackStatus.IDLE, None, 0.0)
-            await self._notify(chat_id, EVENT_FAILED, await self.snapshot(chat_id))
             raise
         self._started_at[chat_id] = asyncio.get_running_loop().time()
         self._durations[chat_id] = duration
         await self.db.save_state(chat_id, PlaybackStatus.PLAYING, item, 0.0)
         self._schedule_advance(chat_id, item, duration)
-        await self._notify(chat_id, EVENT_STARTED, await self.snapshot(chat_id))
         return item
 
     async def backend_report(self) -> dict[str, object]:
