@@ -16,6 +16,7 @@ class MusicHubError(Exception):
         self.detail = detail
         super().__init__(detail or self.user_message)
 
+    @property
     def as_user_text(self) -> str:
         return self.detail or self.user_message
 
@@ -40,6 +41,12 @@ class NothingPlayingError(MusicHubError):
 
 class QueueFullError(MusicHubError):
     user_message = "The queue is full."
+
+
+class InvalidRequestError(MusicHubError):
+    """The user sent an argument the bot cannot act on."""
+
+    user_message = "That request is not valid."
 
 
 class TransportUnsupportedError(MusicHubError):

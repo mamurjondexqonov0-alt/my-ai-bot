@@ -8,7 +8,12 @@ import pytest
 
 from music_hub.web.server import create_web_app
 
-from .test_commands import GROUP, Harness, send_command  # reuse the harness fixture
+from .test_commands import (  # noqa: F401  (harness re-exported as a fixture)
+    GROUP,
+    Harness,
+    harness,
+    send_command,
+)
 
 
 def _endpoint(app, path: str):
