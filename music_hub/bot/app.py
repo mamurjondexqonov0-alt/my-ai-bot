@@ -14,7 +14,7 @@ from ..player.manager import EVENT_FAILED, EVENT_FINISHED, EVENT_STARTED
 from ..models import PlayerSnapshot
 from . import keyboards as kb
 from . import texts
-from .handlers import router
+from .handlers import create_router
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..runtime import Runtime
@@ -57,7 +57,7 @@ def build_dispatcher(runtime: "Runtime") -> Dispatcher:
     dispatcher["runtime"] = runtime
     dispatcher.message.outer_middleware(ErrorMiddleware())
     dispatcher.callback_query.outer_middleware(ErrorMiddleware())
-    dispatcher.include_router(router)
+    dispatcher.include_router(create_router())
     return dispatcher
 
 

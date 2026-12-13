@@ -20,8 +20,6 @@ from . import texts
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..runtime import Runtime
 
-router = Router(name="music_hub")
-
 MAX_QUERY_LENGTH = 300
 
 
@@ -55,7 +53,6 @@ async def _render(callback: CallbackQuery, text: str, markup=None) -> None:
 
 
 # -------------------------------------------------------------------- commands
-@router.message(CommandStart())
 async def cmd_start(message: Message, runtime: "Runtime") -> None:
     snapshot = await runtime.manager.snapshot(message.chat.id)
     await message.answer(
@@ -65,12 +62,10 @@ async def cmd_start(message: Message, runtime: "Runtime") -> None:
     )
 
 
-@router.message(Command("help"))
 async def cmd_help(message: Message) -> None:
     await message.answer(texts.help_text(), reply_markup=kb.help_keyboard())
 
 
-@router.message(Command("play"))
 async def cmd_play(message: Message, command: CommandObject, runtime: "Runtime") -> None:
     query = (command.args or "").strip()
     if not query:
@@ -109,7 +104,6 @@ async def cmd_play(message: Message, command: CommandObject, runtime: "Runtime")
         await message.answer(text, reply_markup=kb.player_keyboard(snapshot))
 
 
-@router.message(Command("pause"))
 async def cmd_pause(message: Message, runtime: "Runtime") -> None:
     snapshot = await runtime.manager.pause(message.chat.id)
     await message.answer(
@@ -118,7 +112,6 @@ async def cmd_pause(message: Message, runtime: "Runtime") -> None:
     )
 
 
-@router.message(Command("resume"))
 async def cmd_resume(message: Message, runtime: "Runtime") -> None:
     snapshot = await runtime.manager.resume(message.chat.id)
     await message.answer(
@@ -127,7 +120,6 @@ async def cmd_resume(message: Message, runtime: "Runtime") -> None:
     )
 
 
-@router.message(Command("skip"))
 async def cmd_skip(message: Message, runtime: "Runtime") -> None:
     snapshot = await runtime.manager.skip(message.chat.id)
     if snapshot.current is None:
@@ -139,7 +131,6 @@ async def cmd_skip(message: Message, runtime: "Runtime") -> None:
     await message.answer(text, reply_markup=markup)
 
 
-@router.message(Command("stop"))
 async def cmd_stop(message: Message, runtime: "Runtime") -> None:
     snapshot, removed = await runtime.manager.stop(message.chat.id)
     text = "⏹ <b>Playback stopped</b>\n"
@@ -147,7 +138,6 @@ async def cmd_stop(message: Message, runtime: "Runtime") -> None:
     await message.answer(text, reply_markup=kb.player_keyboard(snapshot))
 
 
-@router.message(Command("queue"))
 async def cmd_queue(message: Message, runtime: "Runtime") -> None:
     snapshot = await runtime.manager.snapshot(message.chat.id)
     await message.answer(
@@ -155,7 +145,6 @@ async def cmd_queue(message: Message, runtime: "Runtime") -> None:
     )
 
 
-@router.message(Command("volume"))
 async def cmd_volume(message: Message, command: CommandObject, runtime: "Runtime") -> None:
     raw = (command.args or "").strip()
     if not raw:
@@ -177,7 +166,6 @@ async def cmd_volume(message: Message, command: CommandObject, runtime: "Runtime
     )
 
 
-@router.message(Command("status"))
 async def cmd_status(message: Message, runtime: "Runtime") -> None:
     snapshot = await runtime.manager.snapshot(message.chat.id)
     report = await runtime.manager.backend_report()
@@ -189,7 +177,6 @@ async def cmd_status(message: Message, runtime: "Runtime") -> None:
 
 
 # ------------------------------------------------------------------- callbacks
-@router.callback_query(F.data.startswith("mh:"))
 async def on_callback(callback: CallbackQuery, runtime: "Runtime") -> None:
     data = callback.data or ""
     chat_id = callback.message.chat.id if isinstance(callback.message, Message) else None
@@ -281,3 +268,26 @@ async def on_callback(callback: CallbackQuery, runtime: "Runtime") -> None:
         return
 
     await callback.answer("Unknown control.")
+
+
+def create_router() -> Router:
+    """Build a router with every command and callback registered.
+
+    aiogram refuses to attach a single router instance to two dispatchers, so a
+    fresh router is built per dispatcher: the running bot creates one and tests
+    create their own without touching global state.
+    """
+    router = Router(name="music_hub")
+
+    router.message.register(cmd_start, CommandStart())
+    router.message.register(cmd_help, Command("help"))
+    router.message.register(cmd_play, Command("play"))
+    router.message.register(cmd_pause, Command("pause"))
+    router.message.register(cmd_resume, Command("resume"))
+    router.message.register(cmd_skip, Command("skip"))
+    router.message.register(cmd_stop, Command("stop"))
+    router.message.register(cmd_queue, Command("queue"))
+    router.message.register(cmd_volume, Command("volume"))
+    router.message.register(cmd_status, Command("status"))
+    router.callback_query.register(on_callback, F.data.startswith("mh:"))
+    return router
