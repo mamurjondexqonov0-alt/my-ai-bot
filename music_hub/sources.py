@@ -232,9 +232,15 @@ class SourceChain:
     """Tries each provider in order and returns the first real result."""
 
     def __init__(self, sources: list[AudioSource]) -> None:
-        if not sources:
-            raise SourceError("No search provider configured")
-        self._sources = sources
+        # An empty chain is legitimate: the dashboard and /status must keep
+        # working before any search provider is configured. Only resolving a
+        # query fails, and it says so clearly.
+        self._sources = list(sources)
+
+    @property
+    def sources(self) -> list[AudioSource]:
+        """The configured providers, in the order they are tried."""
+        return list(self._sources)
 
     @property
     def providers(self) -> list[str]:
@@ -244,6 +250,10 @@ class SourceChain:
         cleaned = query.strip()
         if not cleaned:
             raise SourceError("Please give me a song title or an audio URL.")
+        if not self._sources:
+            raise SourceError(
+                "No search provider is configured. Set SEARCH_PROVIDERS in the environment."
+            )
         failures: list[str] = []
         for source in self._sources:
             try:

@@ -53,7 +53,7 @@ async def test_status_lists_active_chats(harness: Harness):
     payload = _body(await _endpoint(app, "/status")())
     assert payload["chats"][0]["chat_id"] == GROUP
     assert payload["chats"][0]["status"] == "playing"
-    assert payload["chats"][0]["current"] == "Track 1 — Artist 1"
+    assert payload["chats"][0]["current"] == "Artist 1 — Track 1"
     assert payload["database"]["queued"] == 0
 
 

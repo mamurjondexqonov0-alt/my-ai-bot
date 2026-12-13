@@ -62,6 +62,10 @@ class StubSource:
 
     async def search(self, query: str, limit: int = 1) -> list[Track]:
         self.queries.append(query)
+        lowered = query.lower()
+        for track in self.tracks:
+            if track.title.lower() in lowered:
+                return [track]
         return self.tracks[:limit]
 
     async def close(self) -> None:

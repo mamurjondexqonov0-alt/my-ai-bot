@@ -76,7 +76,8 @@ class Harness(SimpleNamespace):
         return texts[-1]
 
     def audios(self) -> list[Any]:
-        return [m for m in self.session.methods if type(m).__name__ == "SendAudio"]
+        """Audio files the backend really delivered to a chat."""
+        return list(self.backend.sent)
 
     def markups(self) -> list[Any]:
         return [m.reply_markup for m in self.session.methods if getattr(m, "reply_markup", None)]
@@ -199,7 +200,7 @@ async def test_play_queues_second_song(harness: Harness):
     await send_command(harness, "/play track 1")
     await send_command(harness, "/play track 2")
     text = harness.last_text()
-    assert "Queued at position" in text and "2" in text
+    assert "Queued at position" in text and "1 track(s) waiting" in text
     assert len(harness.audios()) == 1
     assert (await harness.manager.snapshot(GROUP)).queue_length == 1
 
