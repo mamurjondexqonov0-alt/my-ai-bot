@@ -54,6 +54,8 @@ async def db(config: Config):
 class StubSource:
     """Deterministic search provider."""
 
+    name = "stub"
+
     def __init__(self, tracks: list[Track]) -> None:
         self.tracks = tracks
         self.queries: list[str] = []
