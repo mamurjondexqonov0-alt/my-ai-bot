@@ -88,7 +88,7 @@ def render_dashboard(payload: dict[str, Any]) -> str:
       {'@' + _e(bot.get('username')) if bot.get('username') else ('configured' if bot.get('configured') else 'no token')}</p>
       <p class="muted" style="font-size:13px;font-weight:400">polling: {_e('yes' if bot.get('polling') else 'no')}</p></div>
     <div class="card"><h2>Database</h2><p>{_e(database.get('chats'))} chat(s)</p>
-      <p class="muted" style="font-size:13px;font-weight:400">{_e(database.get('queued'))} queued track(s)</p></div>
+      <p class="muted" style="font-size:13px;font-weight:400">{_e(database.get('queued_tracks'))} queued track(s)</p></div>
   </div>
 
   <h3>Active chats</h3>

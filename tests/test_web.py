@@ -54,7 +54,7 @@ async def test_status_lists_active_chats(harness: Harness):
     assert payload["chats"][0]["chat_id"] == GROUP
     assert payload["chats"][0]["status"] == "playing"
     assert payload["chats"][0]["current"] == "Artist 1 — Track 1"
-    assert payload["database"]["queued"] == 0
+    assert payload["database"]["queued_tracks"] == 0
 
 
 async def test_dashboard_renders_status(harness: Harness):
